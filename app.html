@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For You — A Quick Note</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Lora:ital,wght@0,400;0,500;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-cream: #FAF7F2;
+      --ink-charcoal: #2C2825;
+      --ink-muted: #6E655F;
+      --accent-terracotta: #C87D55;
+      --card-surface: #FFFDF9;
+      --border-soft: #EAE2D6;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg-cream);
+      color: var(--ink-charcoal);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .font-poem {
+      font-family: 'Lora', serif;
+    }
+
+    .font-handwriting {
+      font-family: 'Caveat', cursive;
+    }
+
+    /* Polaroid Frame */
+    .polaroid {
+      background: #FFFFFF;
+      padding: 10px 10px 14px 10px;
+      border-radius: 14px;
+      border: 1px solid var(--border-soft);
+      box-shadow: 0 12px 30px -10px rgba(44, 40, 37, 0.12);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .polaroid:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 34px -10px rgba(44, 40, 37, 0.16);
+    }
+
+    /* Speech Bubble Tail */
+    .speech-bubble {
+      position: relative;
+      background: var(--card-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 20px;
+      box-shadow: 0 8px 24px -8px rgba(44, 40, 37, 0.07);
+    }
+
+    .speech-bubble::before {
+      content: "";
+      position: absolute;
+      top: -8px;
+      left: 50%;
+      transform: translateX(-50%) rotate(45deg);
+      width: 14px;
+      height: 14px;
+      background: var(--card-surface);
+      border-left: 1px solid var(--border-soft);
+      border-top: 1px solid var(--border-soft);
+    }
+
+    /* Smooth Fade & Slide Transition */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-step {
+      animation: fadeSlideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+<body class="px-4 py-6 sm:py-10 selection:bg-[#C87D55]/20">
+
+  <!-- Minimal Progress Dots Header with Subtle Sound Toggle -->
+  <header class="w-full max-w-md mx-auto relative flex items-center justify-center pt-1 pb-4">
+    <div id="progress-dots" class="flex items-center gap-2" aria-label="Story progress">
+      <!-- Dots rendered via JS -->
+    </div>
+
+    <!-- Subtle Sound Mute/Unmute Toggle Button -->
+    <button id="sound-toggle-btn"
+            type="button"
+            aria-label="Mute or unmute sound effects"
+            title="Toggle sound effects"
+            class="absolute right-0 p-2 rounded-full text-[#6E655F] hover:text-[#2C2825] hover:bg-[#EAE2D6]/50 active:scale-95 transition-all cursor-pointer">
+      <!-- Sound On Icon -->
+      <svg id="icon-sound-on" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+      </svg>
+      <!-- Sound Muted Icon -->
+      <svg id="icon-sound-off" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <line x1="23" y1="9" x2="17" y2="15"></line>
+        <line x1="17" y1="9" x2="23" y2="15"></line>
+      </svg>
+    </button>
+  </header>
+
+  <!-- Centered Guided Story Card -->
+  <main class="w-full max-w-md mx-auto my-auto flex flex-col items-center">
+
+    <!-- Persistent Younger Me Polaroid Guide (Hidden on Final Showcase Step) -->
+    <div id="top-guide-wrapper" class="flex flex-col items-center mb-5 transition-all duration-300">
+      <div class="polaroid w-36 sm:w-40">
+        <div class="relative w-full aspect-square rounded-lg overflow-hidden bg-[#F2ECE1] flex items-center justify-center">
+          <img id="guide-photo"
+               src="./1.jpg"
+               alt="Younger me"
+               onerror="this.onerror=null; this.src='https://placehold.co/400x400/F2ECE1/6E655F?text=1.jpg';"
+               class="w-full h-full object-cover transition-opacity duration-300" />
+        </div>
+        <p class="font-handwriting text-center text-lg text-[#6E655F] mt-1.5 leading-none">
+          younger me
+        </p>
+      </div>
+    </div>
+
+    <!-- Step Content Container (Speech Bubble + Optional Poem Card + Buttons) -->
+    <div id="step-container" class="w-full flex flex-col items-center">
+      <!-- Rendered dynamically by renderStep() -->
+    </div>
+
+  </main>
+
+  <!-- Subtle Bottom Spacer / Start Over Link on Final Page -->
+  <footer class="w-full max-w-md mx-auto pt-6 pb-2 text-center">
+    <button id="footer-restart-btn"
+            type="button"
+            class="hidden text-xs text-[#6E655F] hover:text-[#2C2825] underline underline-offset-4 transition-colors cursor-pointer">
+      start over
+    </button>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // PRELOAD NUMBERED PHOTOS (1.jpg - 6.jpg) FOR INSTANT TRANSITIONS
+    // =========================================================================
+    const TOTAL_STEPS = 6;
+    for (let i = 1; i <= TOTAL_STEPS; i++) {
+      const preloadImg = new Image();
+      preloadImg.src = `./${i}.jpg`;
+    }
+
+    // =========================================================================
+    // COZY SYNTHESIZED SFX & LO-FI MUSIC-BOX BGM (WEB AUDIO API)
+    // =========================================================================
+    let audioCtx = null;
+    let isMuted = false;
+    let bgmStarted = false;
+    let bgmIntervalId = null;
+    let bgmStep = 0;
+
+    const soundToggleBtn = document.getElementById("sound-toggle-btn");
+    const iconSoundOn = document.getElementById("icon-sound-on");
+    const iconSoundOff = document.getElementById("icon-sound-off");
+
+    // Warm nostalgic chord progression (Fmaj7 -> Em7 -> Dm7 -> Cmaj7)
+    const BGM_CHORDS = [
+      [174.61, 220.00, 261.63, 329.63], // Fmaj7 (F3, A3, C4, E4)
+      [164.81, 196.00, 246.94, 293.66], // Em7   (E3, G3, B3, D4)
+      [146.83, 174.61, 220.00, 261.63], // Dm7   (D3, F3, A3, C4)
+      [130.81, 196.00, 246.94, 329.63]  // Cmaj7 (C3, G3, B3, E4)
+    ];
+
+    // Gentle high music-box sparkle notes over each chord
+    const BGM_MELODY = [
+      [523.25, 659.25], // C5, E5
+      [493.88, 587.33], // B4, D5
+      [440.00, 523.25], // A4, C5
+      [392.00, 493.88]  // G4, B4
+    ];
+
+    // Lazily initialize and unlock AudioContext on first user interaction
+    function getAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    // Play a single warm, soft BGM measure
+    function playBgmBar() {
+      if (isMuted) return;
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime + 0.05;
+        const barIdx = bgmStep % BGM_CHORDS.length;
+        const chord = BGM_CHORDS[barIdx];
+        const melody = BGM_MELODY[barIdx];
+
+        // Soft warm electric-piano pad chord
+        chord.forEach((freq) => {
+          const osc = ctx.createOscillator();
+          const filter = ctx.createBiquadFilter();
+          const gain = ctx.createGain();
+
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, now);
+
+          filter.type = "lowpass";
+          filter.frequency.setValueAtTime(620, now);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(0.014, now + 0.45);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 3.1);
+
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+
+          osc.start(now);
+          osc.stop(now + 3.2);
+        });
+
+        // Delicate music-box bell notes inside the bar
+        melody.forEach((freq, noteIdx) => {
+          const t = now + 0.75 + noteIdx * 1.1;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, t);
+
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.linearRampToValueAtTime(0.018, t + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + 1.3);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+
+          osc.start(t);
+          osc.stop(t + 1.35);
+        });
+
+        bgmStep++;
+      } catch (e) {
+        // Ignore audio errors if blocked by browser policy
+      }
+    }
+
+    // Start the gentle BGM loop once the user interacts with the page
+    function ensureBgmStarted() {
+      if (bgmStarted) return;
+      bgmStarted = true;
+      playBgmBar();
+      bgmIntervalId = setInterval(playBgmBar, 3200);
+    }
+
+    // 1. Soft warm tactile pop/click when pressing reply or mood buttons
+    function playButtonPop() {
+      if (isMuted) return;
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(340, now);
+        osc.frequency.exponentialRampToValueAtTime(520, now + 0.065);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.08, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.085);
+      } catch (e) {
+        // Ignore audio errors if blocked by browser policy
+      }
+    }
+
+    // 2. Subtle gentle speech-bubble blip/chime when advancing dialogue steps
+    function playDialogueChime(stepIndex) {
+      if (isMuted) return;
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime + 0.07;
+
+        // Warm pentatonic notes that rise gently across steps
+        const scaleNotes = [523.25, 587.33, 659.25, 783.99, 880.0]; // C5, D5, E5, G5, A5
+        const baseFreq = scaleNotes[stepIndex % scaleNotes.length];
+
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(baseFreq, now);
+        osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.03, now + 0.16);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.055, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.25);
+      } catch (e) {
+        // Ignore audio errors
+      }
+    }
+
+    // 3. Warm music-box / wind-chime harmonic chord for the final Polaroid reveal
+    function playKeepsakeChord() {
+      if (isMuted) return;
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const startTime = ctx.currentTime + 0.08;
+
+        // Soft Fmaj7 / C add9 arpeggiated music-box chime (C5, E5, G5, B5, D6)
+        const notes = [523.25, 659.25, 783.99, 987.77, 1174.66];
+        notes.forEach((freq, idx) => {
+          const t = startTime + idx * 0.095;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, t);
+
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.linearRampToValueAtTime(0.055, t + 0.025);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + 1.35);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 1.4);
+        });
+      } catch (e) {
+        // Ignore audio errors
+      }
+    }
+
+    soundToggleBtn.addEventListener("click", () => {
+      isMuted = !isMuted;
+      iconSoundOn.classList.toggle("hidden", isMuted);
+      iconSoundOff.classList.toggle("hidden", !isMuted);
+      if (!isMuted) {
+        ensureBgmStarted();
+        playButtonPop();
+      }
+    });
+
+    // =========================================================================
+    // GUIDED STORY STATE
+    // =========================================================================
+    let currentStep = 0;
+    let userMood = "good"; // "good" or "tired"
+
+    const topGuideWrapper = document.getElementById("top-guide-wrapper");
+    const guidePhotoEl = document.getElementById("guide-photo");
+
+    // =========================================================================
+    // GUIDED STORY STEPS DATA
+    // =========================================================================
+    function getStepData(stepIndex) {
+      switch (stepIndex) {
+        case 0:
+          return {
+            speech: "hi, you're so pretty!",
+            poem: null,
+            buttons: [
+              { label: "Thank You!", nextStep: 1, primary: true }
+            ]
+          };
+
+        case 1:
+          return {
+            speech: "how are you doing today?",
+            poem: null,
+            buttons: [
+              { label: "a little tired tbh", nextStep: 2, mood: "tired", primary: false },
+              { label: "doing pretty good!", nextStep: 2, mood: "good", primary: true }
+            ]
+          };
+
+        case 2:
+          const moodReaction =
+            userMood === "tired"
+              ? "aww :( you deserve a break. i wrote a lil something for you."
+              : "yay! i wrote a lil something for you";
+          return {
+            speech: moodReaction,
+            poem: [
+              "I’ll grab your hand and pull you out,",
+              "Away from all the crowd,",
+              "To somewhere quiet on our own,",
+              "Where nothing feels too loud."
+            ],
+            buttons: [
+              { label: "keep reading →", nextStep: 3, primary: true }
+            ]
+          };
+
+        case 3:
+          return {
+            speech: "no pressure no rushing",
+            poem: [
+              "Forget the things we have to do,",
+              "The roles we’re told to play.",
+              "We’ll sit and talk of nothing much,",
+              "And laugh the sadness away."
+            ],
+            buttons: [
+              { label: "one more →", nextStep: 4, primary: true }
+            ]
+          };
+
+        case 4:
+          return {
+            speech: "remember, we're a team okay?",
+            poem: [
+              "Just two kids wasting the afternoon,",
+              "With nowhere else to go",
+              "My shoulder is your quiet place,",
+              "The safest spot I know."
+            ],
+            buttons: [
+              { label: "continue →", nextStep: 5, primary: true }
+            ]
+          };
+
+        case 5:
+        default:
+          return {
+            isFinalShowcase: true
+          };
+      }
+    }
+
+    // =========================================================================
+    // RENDER ENGINE
+    // =========================================================================
+    const progressDotsEl = document.getElementById("progress-dots");
+    const stepContainerEl = document.getElementById("step-container");
+    const footerRestartBtn = document.getElementById("footer-restart-btn");
+
+    function renderDots() {
+      progressDotsEl.innerHTML = "";
+      for (let i = 0; i < TOTAL_STEPS; i++) {
+        const dot = document.createElement("span");
+        if (i === currentStep) {
+          dot.className = "w-5 h-1.5 rounded-full bg-[#C87D55] transition-all duration-300";
+        } else if (i < currentStep) {
+          dot.className = "w-1.5 h-1.5 rounded-full bg-[#C87D55]/50 transition-all duration-300";
+        } else {
+          dot.className = "w-1.5 h-1.5 rounded-full bg-[#2C2825]/15 transition-all duration-300";
+        }
+        progressDotsEl.appendChild(dot);
+      }
+    }
+
+    function renderStep(stepIndex) {
+      currentStep = stepIndex;
+      const photoNum = stepIndex + 1; // 1.jpg through 6.jpg
+      const data = getStepData(stepIndex);
+      renderDots();
+
+      const isFinal = Boolean(data.isFinalShowcase);
+
+      // Hide small top guide avatar on the final showcase page so the big Polaroid takes center stage
+      if (isFinal) {
+        topGuideWrapper.classList.add("hidden");
+        footerRestartBtn.classList.remove("hidden");
+        footerRestartBtn.textContent = "start over";
+      } else {
+        topGuideWrapper.classList.remove("hidden");
+        footerRestartBtn.classList.add("hidden");
+
+        // Update top guide Polaroid to current page's numbered photo (1.jpg - 5.jpg)
+        guidePhotoEl.onerror = function () {
+          this.onerror = null;
+          this.src = `https://placehold.co/400x400/F2ECE1/6E655F?text=${photoNum}.jpg`;
+        };
+        guidePhotoEl.src = `./${photoNum}.jpg`;
+      }
+
+      // Build animated wrapper
+      const wrapper = document.createElement("div");
+      wrapper.className = "animate-step w-full flex flex-col items-center";
+
+      if (isFinal) {
+        // Big Centerpiece Polaroid Frame featuring 6.jpg
+        const bigPolaroid = document.createElement("div");
+        bigPolaroid.className = "polaroid w-full max-w-[340px] sm:max-w-[360px] p-3.5 sm:p-4 pb-5 mb-6";
+
+        bigPolaroid.innerHTML = `
+          <div class="relative w-full aspect-[4/4.2] rounded-xl overflow-hidden bg-[#F2ECE1] flex items-center justify-center">
+            <img src="./6.jpg"
+                 alt="Always here for you"
+                 onerror="this.onerror=null; this.src='https://placehold.co/600x630/F2ECE1/6E655F?text=6.jpg';"
+                 class="w-full h-full object-cover" />
+          </div>
+          <p class="font-handwriting text-center text-2xl text-[#6E655F] mt-2.5 leading-none">
+            always here for you
+          </p>
+        `;
+
+        wrapper.appendChild(bigPolaroid);
+
+        // Heartfelt Reminder Note Card
+        const reminderCard = document.createElement("div");
+        reminderCard.className = "w-full max-w-[380px] bg-[#FFFDF9] border border-[#EAE2D6] rounded-2xl px-6 py-6 sm:px-7 sm:py-7 text-center shadow-sm";
+        reminderCard.innerHTML = `
+          <p class="font-poem text-[17px] sm:text-[18px] leading-relaxed text-[#2C2825] mb-3">
+            whenever life gets a little too loud, don’t forget to pause and take a breather.
+          </p>
+          <p class="text-sm sm:text-[15px] leading-relaxed text-[#6E655F]">
+            nandito lang me okay? whatever happens!
+          </p>
+        `;
+        wrapper.appendChild(reminderCard);
+
+        stepContainerEl.innerHTML = "";
+        stepContainerEl.appendChild(wrapper);
+        return;
+      }
+
+      // 1. Speech Bubble from Younger Me
+      const bubble = document.createElement("div");
+      bubble.className = "speech-bubble w-full px-6 py-4 text-center text-[15px] sm:text-base leading-relaxed text-[#2C2825] mb-5";
+      bubble.innerHTML = data.speech;
+      wrapper.appendChild(bubble);
+
+      // 2. Single Stanza Card (Steps 3, 4, 5)
+      if (data.poem) {
+        const poemCard = document.createElement("div");
+        poemCard.className = "w-full bg-[#FFFDF9] border border-[#EAE2D6] rounded-2xl px-6 py-6 mb-6 text-center shadow-sm";
+        data.poem.forEach((line) => {
+          const p = document.createElement("p");
+          p.className = "font-poem text-[17px] sm:text-lg leading-relaxed text-[#2C2825]";
+          p.textContent = line;
+          poemCard.appendChild(p);
+        });
+        wrapper.appendChild(poemCard);
+      }
+
+      // 3. Reply / Navigation Buttons
+      if (data.buttons && data.buttons.length > 0) {
+        const btnRow = document.createElement("div");
+        btnRow.className = "flex flex-wrap items-center justify-center gap-3 w-full";
+
+        data.buttons.forEach((btnConfig) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = btnConfig.label;
+          btn.className = btnConfig.primary
+            ? "px-6 py-3 rounded-full bg-[#C87D55] hover:bg-[#b86f48] active:scale-95 text-white text-sm font-medium shadow-sm transition-all cursor-pointer"
+            : "px-6 py-3 rounded-full bg-[#FFFDF9] hover:bg-[#F3ECE1] active:scale-95 text-[#2C2825] border border-[#EAE2D6] text-sm font-medium transition-all cursor-pointer";
+
+          btn.addEventListener("click", () => {
+            ensureBgmStarted();
+            playButtonPop();
+            if (btnConfig.mood) {
+              userMood = btnConfig.mood;
+            }
+            if (btnConfig.nextStep === 5) {
+              playKeepsakeChord();
+            } else {
+              playDialogueChime(btnConfig.nextStep);
+            }
+            renderStep(btnConfig.nextStep);
+          });
+
+          btnRow.appendChild(btn);
+        });
+
+        wrapper.appendChild(btnRow);
+      }
+
+      stepContainerEl.innerHTML = "";
+      stepContainerEl.appendChild(wrapper);
+    }
+
+    footerRestartBtn.addEventListener("click", () => {
+      ensureBgmStarted();
+      playButtonPop();
+      playDialogueChime(0);
+      userMood = "good";
+      renderStep(0);
+    });
+
+    // Start at Step 1 ("hey, what's up?")
+    renderStep(0);
+  </script>
+</body>
+</html>
